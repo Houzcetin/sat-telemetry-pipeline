@@ -45,5 +45,7 @@ def configure_logging(service: str, level: str = "INFO") -> None:
     root.addHandler(handler)
     root.setLevel(level.upper())
 
-    # Silence pika's noisy internal protocol frames while keeping warnings and errors visible.
-    logging.getLogger("pika").setLevel(logging.WARNING)
+    # pika logs every failed connection attempt at ERROR with a long traceback, which buries
+    # our own log lines during a reconnect. Our code already catches and logs those failures
+    # (with a compact error string), so only let pika's CRITICAL messages through.
+    logging.getLogger("pika").setLevel(logging.CRITICAL)

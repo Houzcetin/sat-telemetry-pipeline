@@ -103,7 +103,7 @@ class TelemetryPublisher:
                         "fields": {
                             "attempt": attempt,
                             "retry_in_s": delay_s,
-                            "error": str(exc),
+                            "error": f"{type(exc).__name__}: {exc}",
                         }
                     },
                 )
@@ -144,7 +144,7 @@ class TelemetryPublisher:
                     "fields": {
                         "satellite_id": packet.satellite_id,
                         "sequence": packet.sequence,
-                        "error": str(exc),
+                        "error": f"{type(exc).__name__}: {exc}",
                     }
                 },
             )

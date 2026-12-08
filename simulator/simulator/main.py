@@ -72,7 +72,7 @@ def main() -> None:
                             "fields": {
                                 "satellite_id": packet.satellite_id,
                                 "sequence": packet.sequence,
-                                "error": str(exc),
+                                "error": f"{type(exc).__name__}: {exc}",
                             }
                         },
                     )
