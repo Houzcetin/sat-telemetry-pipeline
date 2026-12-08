@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simulator"
+version = "0.1.0"
+description = "Orbital satellite telemetry simulator publishing packets to RabbitMQ."
+requires-python = ">=3.12"
+dependencies = [
+    "sat-schema",
+    "pika>=1.3",
+]
+
+[project.scripts]
+simulator = "simulator.main:main"
+
+[tool.setuptools.packages.find]
+include = ["simulator*"]
