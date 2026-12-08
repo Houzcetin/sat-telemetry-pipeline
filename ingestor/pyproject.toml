@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ingestor"
+version = "0.1.0"
+description = "Consumes satellite telemetry packets from RabbitMQ and stores them in TimescaleDB."
+requires-python = ">=3.12"
+dependencies = [
+    "sat-schema",
+    "pika>=1.3",
+    "psycopg[binary]>=3.2",
+]
+
+[project.scripts]
+ingestor = "ingestor.main:main"
+
+[tool.setuptools.packages.find]
+include = ["ingestor*"]

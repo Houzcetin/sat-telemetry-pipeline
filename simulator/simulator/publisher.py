@@ -11,8 +11,6 @@ from simulator.config import Settings
 
 logger = logging.getLogger(__name__)
 
-DEBUG_QUEUE_NAME = "telemetry.debug"
-DEBUG_QUEUE_MAX_LENGTH = 1000
 INITIAL_BACKOFF_S = 1.0
 MAX_BACKOFF_S = 30.0
 
@@ -27,7 +25,7 @@ class TelemetryPublisher:
         self._channel: BlockingChannel | None = None
 
     def connect(self) -> None:
-        """Open a RabbitMQ connection and declare the exchange and optional debug queue."""
+        """Open a RabbitMQ connection and declare the telemetry topic exchange."""
         credentials = pika.PlainCredentials(
             self._settings.rabbitmq_user,
             self._settings.rabbitmq_password,
@@ -51,22 +49,6 @@ class TelemetryPublisher:
             durable=True,
         )
 
-        if self._settings.sim_debug_queue:
-            # Phase 1 only: bind a bounded debug queue so messages are visible in the
-            # RabbitMQ Management UI before the Phase 2 ingestor consumer exists.
-            # x-max-length drops the oldest messages once 1000 accumulate so an
-            # unconsumed debug queue cannot grow without bound.
-            self._channel.queue_declare(
-                queue=DEBUG_QUEUE_NAME,
-                durable=True,
-                arguments={"x-max-length": DEBUG_QUEUE_MAX_LENGTH},
-            )
-            self._channel.queue_bind(
-                queue=DEBUG_QUEUE_NAME,
-                exchange=self._settings.rabbitmq_exchange,
-                routing_key="telemetry.#",
-            )
-
         logger.info(
             "Connected to RabbitMQ",
             extra={
@@ -74,7 +56,6 @@ class TelemetryPublisher:
                     "host": self._settings.rabbitmq_host,
                     "port": self._settings.rabbitmq_port,
                     "exchange": self._settings.rabbitmq_exchange,
-                    "debug_queue": self._settings.sim_debug_queue,
                 }
             },
         )

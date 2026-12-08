@@ -15,7 +15,7 @@ services:
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
 
-  # TimescaleDB (PostgreSQL 17) is provisioned now and used starting in Phase 2 by the ingestor.
+  # TimescaleDB (PostgreSQL 17) storing satellite metadata and telemetry hypertable.
   postgres:
     image: timescale/timescaledb:latest-pg17
     ports:
@@ -31,6 +31,8 @@ services:
       retries: 10
     volumes:
       - pg-data:/var/lib/postgresql/data
+      # Init scripts only run automatically when pg-data is an empty volume.
+      - ./db/init:/docker-entrypoint-initdb.d:ro
 
   simulator:
     build:
@@ -42,6 +44,22 @@ services:
       RABBITMQ_HOST: rabbitmq
     depends_on:
       rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ingestor:
+    build:
+      context: .
+      dockerfile: ingestor/Dockerfile
+    env_file:
+      - .env
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
     restart: unless-stopped
 

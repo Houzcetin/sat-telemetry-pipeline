@@ -2,10 +2,6 @@ import os
 from dataclasses import dataclass
 
 
-def _parse_bool(value: str) -> bool:
-    return value.strip().lower() in {"1", "true", "yes", "on"}
-
-
 @dataclass(frozen=True)
 class Settings:
     """Runtime configuration for the telemetry simulator, loaded from environment variables."""
@@ -18,7 +14,6 @@ class Settings:
     sim_satellites: int = 3
     sim_interval_seconds: float = 1.0
     sim_anomaly_probability: float = 0.01
-    sim_debug_queue: bool = True
     log_level: str = "INFO"
 
 
@@ -33,6 +28,5 @@ def load_settings() -> Settings:
         sim_satellites=int(os.getenv("SIM_SATELLITES", "3")),
         sim_interval_seconds=float(os.getenv("SIM_INTERVAL_SECONDS", "1.0")),
         sim_anomaly_probability=float(os.getenv("SIM_ANOMALY_PROBABILITY", "0.01")),
-        sim_debug_queue=_parse_bool(os.getenv("SIM_DEBUG_QUEUE", "true")),
         log_level=os.getenv("LOG_LEVEL", "INFO"),
     )
