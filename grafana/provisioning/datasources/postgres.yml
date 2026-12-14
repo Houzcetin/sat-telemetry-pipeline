@@ -1,0 +1,19 @@
+# Grafana expands ${ENV_VAR} references in provisioning files at startup.
+apiVersion: 1
+
+datasources:
+  - name: TimescaleDB
+    uid: telemetry-pg
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: ${POSTGRES_USER}
+    isDefault: true
+    editable: false
+    jsonData:
+      database: ${POSTGRES_DB}
+      sslmode: disable
+      postgresVersion: 1700
+      timescaledb: true
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD}
