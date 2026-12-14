@@ -120,11 +120,17 @@ make lint   # or: ruff check . && ruff format --check .
 
 ## Screenshots
 
-*Placeholders for local capture:*
+**Grafana dashboard:** battery voltage, temperatures, mode timeline and anomaly counts for SAT-1..SAT-3. The voltage dips and temperature spikes are injected anomalies (`battery_undervoltage`, `overheating`); SAT-3 entering Earth's shadow shows up as `ECLIPSE`.
 
-- **Grafana dashboard:** `docs/screenshots/grafana.png`
-- **RabbitMQ topology and queues:** `docs/screenshots/rabbitmq.png`
-- **FastAPI Swagger UI:** `docs/screenshots/api-docs.png`
+![Grafana dashboard](docs/screenshots/grafana.png)
+
+**RabbitMQ queues:** `telemetry.ingest` (durable, dead-lettering to `telemetry.dlx`) consumed at ~3 msg/s, and the `telemetry.dead` dead-letter queue.
+
+![RabbitMQ queues](docs/screenshots/rabbitmq.png)
+
+**FastAPI Swagger UI** (`/docs`), generated from the endpoint type hints:
+
+![FastAPI Swagger UI](docs/screenshots/api-docs.png)
 
 ## Design decisions
 
